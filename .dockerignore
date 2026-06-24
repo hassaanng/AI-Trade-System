@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.git/
+venv/
+.venv/
+*.egg-info/
+.env
+logs/*.log
+data/historical/*
+!data/historical/.gitkeep
+notebooks/
+.DS_Store
+tests/

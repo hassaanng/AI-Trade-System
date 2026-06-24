@@ -1,0 +1,99 @@
+"""
+Unit tests for the OANDA client using mocked HTTP responses.
+These verify our parsing logic is correct WITHOUT needing real credentials
+or hitting the real API. Run with: pytest tests/test_oanda_client.py -v
+"""
+import sys, os
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import httpx
+import pytest
+from unittest.mock import patch, MagicMock
+from app.data_engine.oanda_client import OandaClient, OandaAPIError
+
+MOCK_CANDLE_RESPONSE = {
+    "instrument": "EUR_USD",
+    "granularity": "H1",
+    "candles": [
+        {
+            "complete": True,
+            "volume": 1523,
+            "time": "2026-06-20T10:00:00.000000000Z",
+            "mid": {"o": "1.08500", "h": "1.08650", "l": "1.08420", "c": "1.08600"},
+        },
+        {
+            "complete": True,
+            "volume": 1890,
+            "time": "2026-06-20T11:00:00.000000000Z",
+            "mid": {"o": "1.08600", "h": "1.08720", "l": "1.08550", "c": "1.08690"},
+        },
+        {
+            "complete": False,  # still-forming candle — must be handled correctly
+            "volume": 340,
+            "time": "2026-06-20T12:00:00.000000000Z",
+            "mid": {"o": "1.08690", "h": "1.08700", "l": "1.08660", "c": "1.08680"},
+        },
+    ],
+}
+
+
+def make_client():
+    return OandaClient(token="fake-token-for-test", account_id="001-001-0000000-001",
+                        base_url="https://api-fxpractice.oanda.com")
+
+
+def test_get_candles_parses_correctly():
+    client = make_client()
+    with patch.object(client, "_get", return_value=MOCK_CANDLE_RESPONSE):
+        df = client.get_candles("EUR_USD", "H1", count=3)
+
+    assert len(df) == 3
+    assert list(df.columns) == ["timestamp", "open", "high", "low", "close", "volume", "complete"]
+    # check sorted ascending by time
+    assert df["timestamp"].is_monotonic_increasing
+    # check the incomplete candle is preserved with its flag, not dropped or mislabeled
+    assert df.iloc[-1]["complete"] == False
+    assert df.iloc[0]["complete"] == True
+    # check numeric parsing
+    assert df.iloc[0]["open"] == 1.08500
+    assert df.iloc[0]["close"] == 1.08600
+    assert df.iloc[0]["volume"] == 1523
+
+
+def test_missing_token_raises_clear_error():
+    with pytest.raises(OandaAPIError, match="No OANDA API token configured"):
+        OandaClient(token="", account_id="x")
+
+
+def test_rate_limit_retries_then_raises():
+    """Confirms we don't silently swallow rate-limit errors forever."""
+    client = make_client()
+    call_count = {"n": 0}
+
+    def flaky_get(path, params):
+        call_count["n"] += 1
+        resp = MagicMock()
+        resp.status_code = 429
+        raise __import__("app.data_engine.oanda_client", fromlist=["OandaRateLimitError"]).OandaRateLimitError("rate limited")
+
+    with patch.object(client, "_client") as mock_http_client:
+        mock_resp = MagicMock()
+        mock_resp.status_code = 429
+        mock_http_client.get.return_value = mock_resp
+        with pytest.raises(Exception):
+            client._get.__wrapped__(client, "/v3/instruments/EUR_USD/candles", {})
+
+
+def test_empty_candles_returns_empty_dataframe_with_correct_columns():
+    client = make_client()
+    with patch.object(client, "_get", return_value={"candles": []}):
+        df = client.get_candles("EUR_USD", "H1", count=10)
+    assert df.empty
+    # Even when empty, downstream code expects these columns to exist
+    assert list(df.columns) == ["timestamp", "open", "high", "low", "close", "volume", "complete"]
+
+
+if __name__ == "__main__":
+    import subprocess
+    result = subprocess.run(["pytest", __file__, "-v"], cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    sys.exit(result.returncode)

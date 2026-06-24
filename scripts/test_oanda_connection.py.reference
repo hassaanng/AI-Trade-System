@@ -1,0 +1,59 @@
+"""
+Run this FIRST, on your own machine, after filling in your .env file.
+It verifies your OANDA token works and pulls a small sample of real candles,
+without placing any orders or risking any money.
+
+Usage:
+    cp .env.example .env
+    # edit .env, fill in OANDA_API_TOKEN and OANDA_ACCOUNT_ID
+    pip install -r requirements.txt
+    python scripts/test_oanda_connection.py
+"""
+import sys
+import os
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from app.data_engine.oanda_client import OandaClient
+from app.core.config import get_settings
+
+
+def main():
+    settings = get_settings()
+
+    print(f"Environment: {settings.oanda_environment}")
+    print(f"Base URL:    {settings.oanda_base_url}")
+
+    if settings.oanda_environment == "live":
+        print("\n⚠️  WARNING: OANDA_ENVIRONMENT is set to 'live'.")
+        print("   This script only reads data and won't place trades, but")
+        print("   double check this is intentional before going further.\n")
+
+    if not settings.oanda_api_token or not settings.oanda_account_id:
+        print("\n❌ Missing OANDA_API_TOKEN or OANDA_ACCOUNT_ID in your .env file.")
+        print("   Get a practice token: https://www.oanda.com/demo-account/tpa/personal_token")
+        sys.exit(1)
+
+    try:
+        with OandaClient() as client:
+            print("\n1. Testing account connection...")
+            account = client.get_account_summary()
+            print(f"   ✅ Connected. Account currency: {account.get('currency')}, "
+                  f"balance: {account.get('balance')}")
+
+            print("\n2. Fetching 10 recent H1 candles for EUR_USD...")
+            df = client.get_candles("EUR_USD", "H1", count=10)
+            print(df.to_string(index=False))
+
+            print("\n3. Fetching 10 recent M15 candles for GBP_USD...")
+            df2 = client.get_candles("GBP_USD", "M15", count=10)
+            print(df2.to_string(index=False))
+
+        print("\n✅ All checks passed. Data engine is ready.")
+
+    except Exception as e:
+        print(f"\n❌ Connection test failed: {e}")
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,490 @@
+=====================================================
+ HOW TO RUN THIS PROJECT AND PUT IT ON GITHUB
+ (Easy step-by-step guide - no experience needed)
+=====================================================
+
+This guide will help you:
+  1. Get the tools you need on your computer
+  2. Set up the project
+  3. Run it and see it working
+  4. Upload it to GitHub so it's saved online
+
+Take your time. Do ONE step at a time. Do not skip steps.
+If something does not work, stop and re-read that step.
+
+
+=====================================================
+PART 1: GET THE TOOLS YOU NEED
+=====================================================
+
+You need 4 things installed on your computer before we start.
+Think of these like apps you install once, then never think about again.
+
+---------------------------------------------------
+STEP 1.1 - Install Python
+---------------------------------------------------
+Python is the language this project is written in.
+
+1. Go to this website: https://www.python.org/downloads/
+2. Click the big yellow/blue button that says "Download Python"
+3. Open the file you downloaded and click through "Next" or "Install"
+4. IMPORTANT (Windows only): there is a little checkbox during install
+   that says "Add Python to PATH" - make sure it is CHECKED before
+   you click Install.
+
+How to check it worked:
+- Windows: open "Command Prompt" (search for it in the Start menu)
+- Mac: open "Terminal" (search for it with Spotlight, the magnifying glass)
+- Type this and press Enter:
+      python3 --version
+- If you see something like "Python 3.12.3", it worked! Move to Step 1.2.
+- If you see an error, try typing "python --version" instead.
+
+
+---------------------------------------------------
+STEP 1.2 - Install Docker Desktop
+---------------------------------------------------
+Docker is a tool that runs the whole project for you in one click,
+without you needing to set up a database by hand.
+
+1. Go to: https://www.docker.com/products/docker-desktop/
+2. Download the version for your computer (Windows or Mac)
+3. Install it like any other app (click through "Next" / "Install")
+4. After installing, OPEN the Docker Desktop app once.
+   Wait until it says "Docker is running" (it shows a little whale icon).
+   Leave it open in the background.
+
+
+---------------------------------------------------
+STEP 1.3 - Install Git
+---------------------------------------------------
+Git is the tool that uploads your project to GitHub.
+
+1. Go to: https://git-scm.com/downloads
+2. Download it for your computer
+3. Install it (click through with the default options - you don't
+   need to change anything during install)
+
+How to check it worked:
+- Open Command Prompt (Windows) or Terminal (Mac)
+- Type:
+      git --version
+- If you see something like "git version 2.43.0", it worked!
+
+
+---------------------------------------------------
+STEP 1.4 - Make a free GitHub account
+---------------------------------------------------
+GitHub is a website that stores your project online for free.
+
+1. Go to: https://github.com
+2. Click "Sign up"
+3. Pick a username, enter your email, make a password
+4. Follow the steps it gives you to confirm your email
+
+
+=====================================================
+PART 2: GET YOUR FOREX TRADING ACCOUNT KEY (FREE)
+=====================================================
+
+This project needs a free "demo" account from a company called
+Capital.com. This is FAKE MONEY - it is completely safe, like a video
+game with pretend money, so you can test everything with zero risk.
+
+---------------------------------------------------
+STEP 2.1 - Create a free Capital.com account
+---------------------------------------------------
+1. Go to: https://capital.com
+2. Click "Sign up" and create a free account
+3. A demo account is created for you automatically with fake money -
+   you don't need to deposit anything real
+
+
+---------------------------------------------------
+STEP 2.2 - Turn on Two-Factor Authentication (2FA)
+---------------------------------------------------
+Capital.com requires this BEFORE it will let you create an API key.
+
+1. Log in to Capital.com
+2. Go to Settings
+3. Find "Two-Factor Authentication" (sometimes called 2FA) and turn it on
+4. Follow the on-screen steps (usually involves an app like Google
+   Authenticator on your phone, or a code sent to your email)
+
+
+---------------------------------------------------
+STEP 2.3 - Generate your API key
+---------------------------------------------------
+1. Still in Settings, find "API integrations"
+2. Click "Generate new key"
+3. Give the key a name (anything you like, e.g. "my trading bot")
+4. IMPORTANT: it will ask you to set a "Custom password" for this key.
+   Type a password here and SAVE IT somewhere safe (like a Notes app).
+   This is different from your normal Capital.com login password.
+5. Enter your 2FA code when asked
+6. The screen will show you an API Key - SAVE THIS immediately,
+   you can never see the full key again after this screen closes
+
+After this step you should have THREE things saved somewhere safe:
+  - Your API Key (from this step)
+  - Your Custom Password (the one you just made up in this step)
+  - Your Capital.com login email (the one you signed up with)
+
+Do NOT share any of these with anyone, and do NOT type them into any
+chat or website except the project files we set up in Part 3.
+
+
+=====================================================
+PART 3: SET UP THE PROJECT ON YOUR COMPUTER
+=====================================================
+
+---------------------------------------------------
+STEP 3.1 - Unzip the project folder
+---------------------------------------------------
+1. Find the file "forex-ai-system.zip" that you downloaded
+2. Right-click it
+3. Choose "Extract All" (Windows) or just double-click it (Mac)
+4. This makes a folder called "forex-ai-system"
+5. Move that whole folder somewhere easy to find, like your Desktop
+
+
+---------------------------------------------------
+STEP 3.2 - Open a terminal INSIDE the project folder
+---------------------------------------------------
+This is the trickiest step, so go slow.
+
+WINDOWS:
+1. Open the "forex-ai-system" folder in File Explorer
+2. Click once in the empty white space at the top of the folder
+   (in the address bar where the folder path is written)
+3. Type: cmd
+4. Press Enter
+   A black window will pop up - this is your terminal, already
+   pointed at the right folder.
+
+MAC:
+1. Open the "forex-ai-system" folder in Finder
+2. Right-click (or two-finger click) inside the folder
+3. Choose "New Terminal at Folder"
+   (If you don't see this option, open Terminal normally, type "cd "
+   with a space after it, drag the forex-ai-system folder into the
+   Terminal window, then press Enter)
+
+
+---------------------------------------------------
+STEP 3.3 - Create your settings file
+---------------------------------------------------
+The project needs a file with your secret Capital.com details in it.
+We never put secrets directly in the code - we put them in a special
+file called ".env" that stays only on your computer.
+
+1. In the project folder, find the file named ".env.example"
+2. Make a COPY of it
+3. Rename the copy to exactly: .env
+   (just ".env" - no other words, starts with a dot)
+
+   If your computer hides the copy/rename option for files that
+   start with a dot, you can also do this in the terminal you opened
+   in Step 3.2 by typing this and pressing Enter:
+
+      Windows:   copy .env.example .env
+      Mac:       cp .env.example .env
+
+4. Open the new ".env" file with Notepad (Windows) or TextEdit (Mac)
+5. Find the line that says:
+      CAPITAL_API_KEY=
+   Type your API key right after the = sign (no spaces), like this:
+      CAPITAL_API_KEY=abc123yourrealkeyhere
+
+6. Find the line that says:
+      CAPITAL_IDENTIFIER=
+   Type the email you used to sign up to Capital.com, like this:
+      CAPITAL_IDENTIFIER=youremail@example.com
+
+7. Find the line that says:
+      CAPITAL_PASSWORD=
+   Type the CUSTOM PASSWORD you made up in Step 2.3 (not your normal
+   login password), like this:
+      CAPITAL_PASSWORD=MyCustomKeyPassword123
+
+8. Find the line that says:
+      POSTGRES_PASSWORD=changeme
+   Change "changeme" to any password you make up, like:
+      POSTGRES_PASSWORD=MySecretPass123
+
+9. Find the line that says:
+      AUTO_EXECUTE_TRADES=false
+   LEAVE THIS AS "false" FOR NOW. This is the safety switch that decides
+   whether the program actually places trades, or just shows you what it
+   WOULD have done. We will explain how to safely turn this on later, in
+   Part 6. Do not change this yet.
+
+10. Save the file and close it.
+
+
+---------------------------------------------------
+STEP 3.4 - Test that your Capital.com connection works
+---------------------------------------------------
+In your terminal (still in the project folder), type these lines
+ONE AT A TIME, pressing Enter after each one, and waiting for it
+to finish before typing the next:
+
+   python3 -m venv venv
+
+Wait for it to finish. Then type:
+
+   Windows:    venv\Scripts\activate
+   Mac:        source venv/bin/activate
+
+You should now see "(venv)" at the start of your terminal line.
+Then type:
+
+   pip install -r requirements.txt
+
+This downloads everything the project needs. It may take a few
+minutes - that's normal. Wait for it to finish completely.
+
+Then type:
+
+   python scripts/test_capital_connection.py
+
+If everything is correct, you will see a message saying it
+connected successfully and showing some sample price data.
+
+If you see an error instead, go back to Step 3.3 and double-check
+you typed your API key, email, and custom password correctly, with
+no extra spaces.
+
+
+=====================================================
+PART 4: RUN THE WHOLE SYSTEM
+=====================================================
+
+---------------------------------------------------
+STEP 4.1 - Make sure Docker Desktop is open
+---------------------------------------------------
+Open the Docker Desktop app (from Step 1.2) if it isn't already
+open. Wait for it to say it's running.
+
+
+---------------------------------------------------
+STEP 4.2 - Start the system
+---------------------------------------------------
+In your terminal, type:
+
+   cd docker
+
+Press Enter. Then type:
+
+   docker compose up --build
+
+Press Enter. This will take a few minutes the FIRST time you run
+it - it is downloading and setting up everything automatically.
+You will see a lot of text scrolling - that is normal, don't worry.
+
+Wait until the scrolling text slows down and you start seeing
+repeating messages - that means it's running.
+
+
+---------------------------------------------------
+STEP 4.3 - Open your dashboard
+---------------------------------------------------
+1. Open any web browser (Chrome, Safari, Edge, etc.)
+2. Type this into the address bar at the top:
+      http://localhost:8000
+3. Press Enter
+
+You should now see your trading dashboard! It will look empty at
+first because no trades have happened yet - that's normal. It
+updates automatically every few seconds.
+
+
+---------------------------------------------------
+STEP 4.4 - How to stop the system
+---------------------------------------------------
+When you're done looking at it, go back to your terminal window
+and press these two keys at the same time:
+
+   Ctrl + C
+
+Then, to fully shut everything down, type:
+
+   docker compose down
+
+
+=====================================================
+PART 5: PUT YOUR PROJECT ON GITHUB
+=====================================================
+
+This saves a copy of your project on the internet, so you never
+lose it, and so you can show it to other people if you want.
+
+---------------------------------------------------
+STEP 5.1 - Make a new empty project on GitHub
+---------------------------------------------------
+1. Go to https://github.com and log in
+2. Click the "+" icon in the top right corner
+3. Click "New repository"
+4. Type a name, for example: forex-ai-system
+5. Leave everything else as it is
+6. Click the green "Create repository" button
+7. GitHub will show you a page with some commands - keep this
+   page open, you'll need to copy from it in Step 5.3
+
+
+---------------------------------------------------
+STEP 5.2 - Tell Git who you are (only needed once ever)
+---------------------------------------------------
+In your terminal, type these two lines one at a time, replacing
+the example name and email with your own:
+
+   git config --global user.name "Your Name"
+   git config --global user.email "youremail@example.com"
+
+
+---------------------------------------------------
+STEP 5.3 - Upload your project
+---------------------------------------------------
+Make sure your terminal is inside the main "forex-ai-system" folder
+(if you "cd"-ed into the docker folder earlier, type "cd .." once
+to go back up one level).
+
+Type these lines ONE AT A TIME, pressing Enter after each, and
+waiting for each one to finish:
+
+   git init
+   git add .
+   git commit -m "My first upload"
+   git branch -M main
+
+Now copy the line from the GitHub page (Step 5.1) that looks like
+this (yours will have YOUR username and project name in it):
+
+   git remote add origin https://github.com/yourusername/forex-ai-system.git
+
+Paste that into your terminal and press Enter. Then type:
+
+   git push -u origin main
+
+It may ask you to log in to GitHub in your browser - just follow
+the on-screen instructions if it pops up.
+
+When it's done, refresh your GitHub page in your browser. You
+should now see all your project files there!
+
+
+=====================================================
+PART 6: LETTING IT ACTUALLY PLACE TRADES (OPTIONAL)
+=====================================================
+
+Everything so far makes the program watch the market and DECIDE what it
+would trade, writing those decisions to your dashboard - but it does
+NOT place any real trades yet. This is the safest way to start, and
+you should watch it run like this for a while first.
+
+When you are ready to let it actually place trades (still using FAKE
+money on your demo account, as long as you followed Step 2 correctly),
+here is how:
+
+---------------------------------------------------
+STEP 6.1 - Turn on the trading switch
+---------------------------------------------------
+1. Open your ".env" file again with Notepad or TextEdit
+2. Find the line that says:
+      AUTO_EXECUTE_TRADES=false
+3. Change "false" to "true", so it looks like:
+      AUTO_EXECUTE_TRADES=true
+4. Save the file
+
+---------------------------------------------------
+STEP 6.2 - Restart the system
+---------------------------------------------------
+If Docker is still running from before, stop it first:
+
+   docker compose down
+
+Then start it again:
+
+   docker compose up --build
+
+Now the program will actually open and close trades on your demo
+account automatically, based on what it decides. You can watch this
+happen on your Capital.com platform itself (log in on their website
+to see your demo account's trade history), as well as on your
+dashboard at http://localhost:8000
+
+---------------------------------------------------
+STEP 6.3 - Going to REAL money (only if you are sure)
+---------------------------------------------------
+Everything above uses your free demo account with fake money, no
+matter how many trades it makes. If, after a lot of careful watching
+and testing, you decide you want to use a real account with real
+money, you would need to:
+
+1. Change CAPITAL_ENVIRONMENT=demo to CAPITAL_ENVIRONMENT=live in
+   your .env file
+2. Generate a NEW API key specifically for your live account (repeat
+   Step 2.3, but on your real account instead of demo)
+3. Update CAPITAL_API_KEY, CAPITAL_IDENTIFIER, and CAPITAL_PASSWORD
+   with your live account's details
+
+We strongly recommend NOT doing this unless you deeply understand
+everything the program is doing, have watched it trade on demo for a
+meaningful amount of time, and are comfortable with the very real
+possibility of losing money. This is not financial advice.
+
+
+=====================================================
+IMPORTANT SAFETY REMINDER
+=====================================================
+
+Your ".env" file has your secret Capital.com API key and password in it.
+Git is already set up to SKIP this file automatically when you
+upload to GitHub (look at the file called ".gitignore" - it lists
+".env" so it never gets uploaded). This is on purpose and is safe.
+
+NEVER manually add your .env file to GitHub, and NEVER share your
+Capital.com API key, password, or login email with anyone.
+
+This project starts with AUTO_EXECUTE_TRADES=false (no trades placed
+at all) and CAPITAL_ENVIRONMENT=demo (fake money even once trading is
+turned on). Do not change either of these unless you fully understand
+what you are doing - especially CAPITAL_ENVIRONMENT=live, which
+switches to using REAL money.
+
+
+=====================================================
+QUICK REFERENCE - ALL COMMANDS IN ORDER
+=====================================================
+
+  (one time setup)
+  python3 -m venv venv
+  venv\Scripts\activate          <- Windows
+  source venv/bin/activate       <- Mac
+  pip install -r requirements.txt
+  python scripts/test_capital_connection.py
+
+  (every time you want to run it)
+  cd docker
+  docker compose up --build
+  (open browser to http://localhost:8000)
+  Ctrl + C
+  docker compose down
+
+  (uploading to GitHub, one time setup)
+  git init
+  git add .
+  git commit -m "My first upload"
+  git branch -M main
+  git remote add origin <your github link here>
+  git push -u origin main
+
+  (uploading again later, after making changes)
+  git add .
+  git commit -m "Describe what you changed"
+  git push
+
+  (turning on real trade placement, after you've watched it run safely)
+  Edit .env: change AUTO_EXECUTE_TRADES=false to AUTO_EXECUTE_TRADES=true
+  docker compose down
+  docker compose up --build

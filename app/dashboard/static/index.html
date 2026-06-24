@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forex AI — Trading Desk</title>
+<style>
+  :root {
+    --bg: #0a0d12;
+    --panel: #11151c;
+    --panel-border: #1f2630;
+    --text-primary: #e4e8ed;
+    --text-secondary: #6b7685;
+    --text-tertiary: #424b58;
+    --accent-buy: #2dd4a0;
+    --accent-sell: #ff5d5d;
+    --accent-neutral: #f0b429;
+    --accent-info: #5b8def;
+    --mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--panel-border);
+    background: var(--panel);
+  }
+  .topbar .brand {
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent-buy);
+    box-shadow: 0 0 8px var(--accent-buy);
+  }
+  .topbar .env-badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 3px;
+    border: 1px solid var(--panel-border);
+    color: var(--text-secondary);
+    letter-spacing: 0.05em;
+  }
+  .env-badge.demo { color: var(--accent-info); border-color: rgba(91,141,239,0.3); }
+  .env-badge.live { color: var(--accent-sell); border-color: rgba(255,93,93,0.4); }
+
+  .container {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 1px;
+    background: var(--panel-border);
+    min-height: calc(100vh - 53px);
+  }
+  .col { display: flex; flex-direction: column; gap: 1px; background: var(--panel-border); }
+
+  .panel {
+    background: var(--panel);
+    padding: 18px 20px;
+  }
+  .panel-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    margin: 0 0 14px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .panel-title .count {
+    color: var(--text-tertiary);
+    font-weight: 400;
+  }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--panel-border);
+  }
+  .stat {
+    background: var(--panel);
+    padding: 16px 20px;
+  }
+  .stat-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 6px;
+  }
+  .stat-value {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .stat-value.pos { color: var(--accent-buy); }
+  .stat-value.neg { color: var(--accent-sell); }
+
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--panel-border);
+  }
+  td {
+    padding: 9px 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    font-size: 12.5px;
+  }
+  tr:last-child td { border-bottom: none; }
+  .mono { font-family: var(--mono); }
+  .num { font-family: var(--mono); text-align: right; }
+
+  .badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 3px;
+    letter-spacing: 0.03em;
+    display: inline-block;
+  }
+  .badge.buy { background: rgba(45,212,160,0.12); color: var(--accent-buy); }
+  .badge.sell { background: rgba(255,93,93,0.12); color: var(--accent-sell); }
+  .badge.win { background: rgba(45,212,160,0.12); color: var(--accent-buy); }
+  .badge.loss { background: rgba(255,93,93,0.12); color: var(--accent-sell); }
+  .badge.open { background: rgba(91,141,239,0.12); color: var(--accent-info); }
+  .badge.high { background: rgba(255,93,93,0.14); color: var(--accent-sell); }
+  .badge.medium { background: rgba(240,180,41,0.14); color: var(--accent-neutral); }
+  .badge.low { background: rgba(107,118,133,0.14); color: var(--text-secondary); }
+
+  .regime-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .regime-card {
+    border: 1px solid var(--panel-border);
+    border-radius: 4px;
+    padding: 12px 14px;
+  }
+  .regime-card .pair {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+  }
+  .regime-card .regime-name {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .regime-name.up { color: var(--accent-buy); }
+  .regime-name.down { color: var(--accent-sell); }
+  .regime-name.range { color: var(--accent-neutral); }
+  .regime-card .meta { font-size: 10.5px; color: var(--text-tertiary); margin-top: 6px; font-family: var(--mono); }
+
+  .empty-state {
+    color: var(--text-tertiary);
+    font-size: 12px;
+    padding: 24px 8px;
+    text-align: center;
+    font-family: var(--mono);
+  }
+
+  .reason-pill {
+    display: inline-block;
+    font-size: 10px;
+    font-family: var(--mono);
+    color: var(--text-secondary);
+    background: rgba(255,255,255,0.04);
+    border-radius: 3px;
+    padding: 1px 6px;
+    margin: 1px 2px 1px 0;
+  }
+
+  .pulse {
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: var(--panel-border); border-radius: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+  @media (max-width: 900px) {
+    .container { grid-template-columns: 1fr; }
+    .stat-row { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><span class="dot pulse"></span>FOREX AI &nbsp;/&nbsp; TRADING DESK</div>
+  <div id="env-badge" class="env-badge">connecting…</div>
+</div>
+
+<div class="stat-row" id="stat-row">
+  <div class="stat"><div class="stat-label">Win Rate (30d)</div><div class="stat-value" id="stat-winrate">—</div></div>
+  <div class="stat"><div class="stat-label">Profit Factor</div><div class="stat-value" id="stat-pf">—</div></div>
+  <div class="stat"><div class="stat-label">Total P&amp;L (30d)</div><div class="stat-value" id="stat-pnl">—</div></div>
+  <div class="stat"><div class="stat-label">Trades (30d)</div><div class="stat-value" id="stat-trades">—</div></div>
+</div>
+
+<div class="container">
+  <div class="col">
+    <div class="panel">
+      <div class="panel-title">Open Positions <span class="count" id="open-count">0</span></div>
+      <table>
+        <thead><tr><th>Pair</th><th>Side</th><th class="num">Entry</th><th class="num">SL</th><th class="num">TP</th><th class="num">Conf.</th><th>Regime</th></tr></thead>
+        <tbody id="open-trades-body"></tbody>
+      </table>
+      <div class="empty-state" id="open-trades-empty" style="display:none;">No open positions</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Recent Closed Trades <span class="count" id="recent-count">0</span></div>
+      <table>
+        <thead><tr><th>Pair</th><th>Side</th><th>Result</th><th class="num">P&amp;L</th><th class="num">Conf.</th><th>Closed</th></tr></thead>
+        <tbody id="recent-trades-body"></tbody>
+      </table>
+      <div class="empty-state" id="recent-trades-empty" style="display:none;">No closed trades yet</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Recent Signals <span class="count" id="signal-count">0</span></div>
+      <table>
+        <thead><tr><th>Pair</th><th>Signal</th><th class="num">Conf.</th><th>MTF</th><th>Reasons</th></tr></thead>
+        <tbody id="signals-body"></tbody>
+      </table>
+      <div class="empty-state" id="signals-empty" style="display:none;">No signals generated yet</div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="panel">
+      <div class="panel-title">Market Regimes</div>
+      <div class="regime-grid" id="regime-grid"></div>
+      <div class="empty-state" id="regime-empty" style="display:none;">No regime data yet</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Upcoming News <span class="count" id="news-count">0</span></div>
+      <table>
+        <thead><tr><th>Currency</th><th>Event</th><th>Impact</th><th>In</th></tr></thead>
+        <tbody id="news-body"></tbody>
+      </table>
+      <div class="empty-state" id="news-empty" style="display:none;">No high-impact events in window</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Model Status</div>
+      <table>
+        <thead><tr><th>Model</th><th>Version</th><th>Status</th><th>Trained</th></tr></thead>
+        <tbody id="models-body"></tbody>
+      </table>
+      <div class="empty-state" id="models-empty" style="display:none;">No trained models yet</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:8000' : window.location.origin;
+
+async function fetchJSON(path) {
+  try {
+    const res = await fetch(API_BASE + path);
+    if (!res.ok) throw new Error(res.statusText);
+    return await res.json();
+  } catch (e) {
+    console.error('Fetch failed for', path, e);
+    return null;
+  }
+}
+
+function fmtPrice(v) { return v == null ? '—' : Number(v).toFixed(5); }
+function fmtMoney(v) { return v == null ? '—' : (v >= 0 ? '+' : '') + Number(v).toFixed(2); }
+function fmtPct(v) { return v == null ? '—' : Number(v).toFixed(1) + '%'; }
+function fmtTimeAgo(iso) {
+  if (!iso) return '—';
+  const diffMs = Date.now() - new Date(iso).getTime();
+  const mins = Math.round(diffMs / 60000);
+  if (mins < 1) return 'now';
+  if (mins < 60) return mins + 'm ago';
+  const hrs = Math.round(mins / 60);
+  if (hrs < 24) return hrs + 'h ago';
+  return Math.round(hrs / 24) + 'd ago';
+}
+function fmtTimeUntil(iso) {
+  if (!iso) return '—';
+  const diffMs = new Date(iso).getTime() - Date.now();
+  const mins = Math.round(diffMs / 60000);
+  if (mins < 60) return mins + 'm';
+  return Math.round(mins / 60) + 'h';
+}
+function regimeClass(regime) {
+  if (!regime) return '';
+  if (regime.includes('UPTREND')) return 'up';
+  if (regime.includes('DOWNTREND')) return 'down';
+  return 'range';
+}
+
+async function refreshHealth() {
+  const data = await fetchJSON('/api/health');
+  const badge = document.getElementById('env-badge');
+  if (!data) { badge.textContent = 'API unreachable'; badge.className = 'env-badge live'; return; }
+  badge.textContent = data.environment.toUpperCase();
+  badge.className = 'env-badge ' + data.environment;
+}
+
+async function refreshPerformance() {
+  const data = await fetchJSON('/api/performance/summary?window_days=30');
+  if (!data) return;
+  document.getElementById('stat-winrate').textContent = fmtPct(data.win_rate);
+  document.getElementById('stat-pf').textContent = data.profit_factor != null ? data.profit_factor.toFixed(2) : '—';
+  const pnlEl = document.getElementById('stat-pnl');
+  pnlEl.textContent = fmtMoney(data.total_pnl);
+  pnlEl.className = 'stat-value ' + (data.total_pnl > 0 ? 'pos' : data.total_pnl < 0 ? 'neg' : '');
+  document.getElementById('stat-trades').textContent = data.total_trades;
+}
+
+async function refreshOpenTrades() {
+  const data = await fetchJSON('/api/trades/open');
+  const body = document.getElementById('open-trades-body');
+  const empty = document.getElementById('open-trades-empty');
+  document.getElementById('open-count').textContent = data ? data.length : 0;
+  if (!data || data.length === 0) { body.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  body.innerHTML = data.map(t => `
+    <tr>
+      <td class="mono">${t.instrument}</td>
+      <td><span class="badge ${t.direction === 'BUY' ? 'buy' : 'sell'}">${t.direction}</span></td>
+      <td class="num">${fmtPrice(t.entry_price)}</td>
+      <td class="num">${fmtPrice(t.stop_loss)}</td>
+      <td class="num">${fmtPrice(t.take_profit)}</td>
+      <td class="num">${fmtPct(t.confidence_score)}</td>
+      <td class="mono">${t.market_regime || '—'}</td>
+    </tr>
+  `).join('');
+}
+
+async function refreshRecentTrades() {
+  const data = await fetchJSON('/api/trades/recent?limit=15');
+  const body = document.getElementById('recent-trades-body');
+  const empty = document.getElementById('recent-trades-empty');
+  document.getElementById('recent-count').textContent = data ? data.length : 0;
+  if (!data || data.length === 0) { body.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  body.innerHTML = data.map(t => `
+    <tr>
+      <td class="mono">${t.instrument}</td>
+      <td><span class="badge ${t.direction === 'BUY' ? 'buy' : 'sell'}">${t.direction}</span></td>
+      <td><span class="badge ${t.outcome.toLowerCase()}">${t.outcome}</span></td>
+      <td class="num" style="color:${t.profit_loss > 0 ? 'var(--accent-buy)' : t.profit_loss < 0 ? 'var(--accent-sell)' : 'inherit'}">${fmtMoney(t.profit_loss)}</td>
+      <td class="num">${fmtPct(t.confidence_score)}</td>
+      <td class="mono">${fmtTimeAgo(t.exit_time)}</td>
+    </tr>
+  `).join('');
+}
+
+async function refreshSignals() {
+  const data = await fetchJSON('/api/signals/recent?limit=12');
+  const body = document.getElementById('signals-body');
+  const empty = document.getElementById('signals-empty');
+  document.getElementById('signal-count').textContent = data ? data.length : 0;
+  if (!data || data.length === 0) { body.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  body.innerHTML = data.map(s => {
+    const reasons = (s.reasons || []).slice(0, 3).map(r => `<span class="reason-pill">${r.factor || r}</span>`).join('');
+    return `
+    <tr>
+      <td class="mono">${s.instrument}</td>
+      <td><span class="badge ${s.signal_type === 'BUY' ? 'buy' : s.signal_type === 'SELL' ? 'sell' : ''}">${s.signal_type}</span></td>
+      <td class="num">${fmtPct(s.confidence_score)}</td>
+      <td class="mono" style="color:${s.mtf_agreement ? 'var(--accent-buy)' : 'var(--text-tertiary)'}">${s.mtf_agreement ? 'YES' : 'NO'}</td>
+      <td>${reasons}</td>
+    </tr>`;
+  }).join('');
+}
+
+async function refreshRegimes() {
+  const data = await fetchJSON('/api/regimes/current');
+  const grid = document.getElementById('regime-grid');
+  const empty = document.getElementById('regime-empty');
+  const keys = data ? Object.keys(data) : [];
+  if (keys.length === 0) { grid.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  grid.innerHTML = keys.map(pair => {
+    const r = data[pair];
+    return `
+    <div class="regime-card">
+      <div class="pair">${pair}</div>
+      <div class="regime-name ${regimeClass(r.regime)}">${r.regime}</div>
+      <div class="meta">ADX ${r.adx != null ? r.adx.toFixed(1) : '—'} · Vol ${r.volatility_percentile != null ? r.volatility_percentile.toFixed(0) : '—'}th pct</div>
+    </div>`;
+  }).join('');
+}
+
+async function refreshNews() {
+  const data = await fetchJSON('/api/news/upcoming?within_hours=24');
+  const body = document.getElementById('news-body');
+  const empty = document.getElementById('news-empty');
+  document.getElementById('news-count').textContent = data ? data.length : 0;
+  if (!data || data.length === 0) { body.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  body.innerHTML = data.map(e => `
+    <tr>
+      <td class="mono">${e.currency}</td>
+      <td>${e.event_name}</td>
+      <td><span class="badge ${e.impact.toLowerCase()}">${e.impact}</span></td>
+      <td class="mono">${fmtTimeUntil(e.event_time)}</td>
+    </tr>
+  `).join('');
+}
+
+async function refreshModels() {
+  const data = await fetchJSON('/api/models/status');
+  const body = document.getElementById('models-body');
+  const empty = document.getElementById('models-empty');
+  if (!data || data.length === 0) { body.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  body.innerHTML = data.map(m => `
+    <tr>
+      <td class="mono">${m.model_name}</td>
+      <td class="mono">${m.version}</td>
+      <td><span class="badge ${m.status === 'ACTIVE' ? 'buy' : ''}">${m.status}</span></td>
+      <td class="mono">${fmtTimeAgo(m.trained_at)}</td>
+    </tr>
+  `).join('');
+}
+
+async function refreshAll() {
+  await Promise.all([
+    refreshHealth(), refreshPerformance(), refreshOpenTrades(),
+    refreshRecentTrades(), refreshSignals(), refreshRegimes(),
+    refreshNews(), refreshModels(),
+  ]);
+}
+
+refreshAll();
+setInterval(refreshAll, 15000);
+</script>
+</body>
+</html>
